@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PDF Print System V7</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #1f1f2e, #2c2c4a);
+    color: white;
+}
+
+.container {
+    display: flex;
+    gap: 30px;
+    padding: 40px 60px;
+    align-items: flex-start;
+}
+
+.sidebar {
+    width: 220px;       /* กำหนดตายตัว */
+    min-height: 500px;
+}
+
+.main-card {
+    width: 420px;       /* ล็อคความกว้าง */
+}
+
+.left-panel {
+    width: 300px;
+    margin-right: 40px;
+}
+
+.file-list-box {
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 12px;
+    min-height: 400px;
+}
+
+.file-list-box h3 {
+    margin-top: 0;
+}
+
+.file-list-box ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.file-list-box li {
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+}
+
+.main-box {
+    width: 420px;
+    background: rgba(255,255,255,0.07);
+    padding: 30px;
+    border-radius: 16px;
+}
+
+input, button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background: linear-gradient(90deg, #6a5acd, #7b68ee);
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+.advanced-box {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+}
+
+@media (max-width: 1000px) {
+    .container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sidebar,
+    .main-card {
+        width: 100%;
+        max-width: 500px;
+    }
+}
+
+.file-item {
+    background: rgba(255,255,255,0.06);
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    transition: 0.3s;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.file-item:hover {
+    background: rgba(123,104,238,0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+}
+
+.file-item a {
+    text-decoration: none;
+    color: #d6d6ff;   /* สีม่วงอ่อน */
+    font-weight: 500;
+    display: block;
+    word-break: break-word;
+}
+
+.file-item a:hover {
+    color: #ffffff;
+}
+
+.page-count {
+    font-size: 13px;
+    margin-top: 6px;
+    opacity: 0.6;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE FILE ORDER -->
+    <div class="left-panel">
+        <div class="file-list-box">
+            <h3>ลำดับไฟล์</h3>
+
+            {% if file_info %}
+                {% for f in file_info %}
+                    <div class="file-item">
+                        <a href="/preview/{{f.index}}" target="_blank">
+                            {{f.index}}. {{f.name}}
+                        </a>
+                        <div class="page-count">
+                            {{f.pages}} หน้า
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- MAIN FORM -->
+    <div class="main-box">
+
+        <h2>โปรแกรมสำหรับคนขี้เกียจ</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>อัปโหลดไฟล์ PDF</label>
+            <input type="file" name="pdfs" id="pdfInput" multiple>
+
+            <button type="submit" formnovalidate>
+                                          แสดงลำดับไฟล์
+            </button>
+
+            <a href="/clear">
+                <button type="button" style="background:#aa3333;">
+                                                     เคลียร์ไฟล์ทั้งหมด
+                </button>
+            </a>
+
+            <label>รหัสเริ่มต้น</label>
+            <input type="text" name="start_code" required>
+
+            <label>ขนาดตัวอักษร</label>
+            <input type="number" name="font_size" value="16">
+
+            <label>ตำแหน่ง X</label>
+            <input type="number" name="pos_x" value="700">
+
+            <label>ตำแหน่ง Y (จากขอบบน)</label>
+            <input type="number" name="pos_y" value="20">
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" name="bold"> ตัวหนา
+                </label>
+
+                <label>
+                    <input type="checkbox" name="no_run">ใช้เลขเดิมทุกหน้า (ไม่รันเลข)
+                </label>
+            </div>
+
+            <hr>
+
+            <h4>เลือกชุด</h4>
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" name="sets" value="1" checked>
+                                                      ชุด1 (HP+เลข)
+                </label>
+                <label>
+                    <input type="checkbox" name="sets" value="2" checked>
+                                                      ชุด2 (เลข)
+                </label>
+                <label>
+                    <input type="checkbox" name="sets" value="3" checked>
+                                                      ชุด3 (ว่าง)
+                    </label>
+                <label>
+                    <input type="checkbox" name="sets" value="4">
+                                                      ชุด4 (ว่าง)
+                </label>
+            </div>
+
+            <hr>
+
+            <button type="button" onclick="toggleAdvanced()">⚙ แก้ไขขั้นสูง</button>
+
+            <div id="advancedPanel" class="advanced-box">
+                <label>ขั้นสูงในการแก้หน้า ตัวอย่าง 1:3=4,1=skip | 3:1=4"></label>
+                <input type="text" name="page_config"
+                placeholder="ตัวอย่าง: 1:2=skip,4=4 | 2:1=4,3=skip">
+            </div>
+
+            <button type="submit"
+                    formaction="/process"
+                    formtarget="_blank">
+                                                    สร้างไฟล์และพิมพ์
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+function toggleAdvanced() {
+    var panel = document.getElementById("advancedPanel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+document.getElementById("pdfInput").addEventListener("change", function () {
+    const list = document.getElementById("fileOrderList");
+    list.innerHTML = "";
+
+    Array.from(this.files).forEach((file, index) => {
+        const li = document.createElement("li");
+        li.textContent = (index + 1) + ". " + file.name;
+        list.appendChild(li);
+    });
+});
+</script>
+
+</body>
+
+<div style="
+position:fixed;
+right:30px;
+top:120px;
+width:220px;
+background:rgba(0,0,0,0.4);
+padding:15px;
+border-radius:12px;
+box-shadow:0 0 15px rgba(0,0,0,0.5);
+">
+
+<h3 style="margin-top:0;">เลขล่าสุด</h3>
+
+{% for key, value in last_numbers.items() %}
+    <div style="margin-bottom:6px;">
+        <b>{{key}}</b> : {{value}}
+    </div>
+{% endfor %}
+
+</div>
+
+
+</html>
