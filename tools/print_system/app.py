@@ -6,9 +6,11 @@ import re
 import json
 import os
 
+BASE_DIR = os.path.dirname(__file__)
+JSON_PATH = os.path.join(BASE_DIR, "last_numbers.json")
 
 def load_last_numbers():
-    if not os.path.exists("last_numbers.json"):
+    if not os.path.exists(JSON_PATH):
         return {
             "IK": "",
             "IV": "",
@@ -20,14 +22,14 @@ def load_last_numbers():
             "IS": "",
             "IF": ""
         }
-    with open("last_numbers.json", "r", encoding="utf-8") as f:
+    with open(JSON_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def save_last_number(prefix, number):
     data = load_last_numbers()
     data[prefix] = number
-    with open("last_numbers.json", "w", encoding="utf-8") as f:
+    with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
 
 

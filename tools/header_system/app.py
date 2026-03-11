@@ -17,8 +17,8 @@ def resource_path(relative_path):
 header_system = Blueprint(
     "header_system",
     __name__,
-    template_folder=resource_path("templates"),
-    static_folder=resource_path("static")
+    template_folder="templates",
+    static_folder="static"
 )
 
 # =========================
